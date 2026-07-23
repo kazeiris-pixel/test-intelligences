@@ -1,0 +1,466 @@
+<title>Quel est ton type d'intelligence ?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --ink:#0e0d14; --ink2:#15131d; --panel:#1b1926; --panel2:#221f30;
+  --line:#2c2939; --line2:#3a3648;
+  --text:#efedf5; --muted:#a29fb2; --muted2:#78748a;
+  --nat:#63c167; --vis:#3da9ff; --exi:#e85bc0; --lin:#f4c430; --log:#f0555b;
+  --inter:#a972ff; --intra:#2dd4bf; --mus:#fb6f92; --kin:#ff8a4c;
+  --font-display:"Arial Black","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--ink); color:var(--text); font-family:var(--font-ui);
+  line-height:1.55; -webkit-font-smoothing:antialiased;
+  min-height:100vh; overflow-x:hidden;
+}
+#stars{position:fixed; inset:0; z-index:0; pointer-events:none}
+.wrap{position:relative; z-index:1; max-width:660px; margin:0 auto; padding:32px 20px 72px}
+.eyebrow{
+  font-family:var(--font-ui); font-weight:700; font-size:12px; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--muted2);
+}
+h1,h2{font-family:var(--font-display); font-weight:900; text-transform:uppercase; text-wrap:balance; margin:0}
+h1{font-size:clamp(30px,7.5vw,46px); line-height:1.02; letter-spacing:-.01em}
+h2{font-size:clamp(22px,5vw,30px); line-height:1.05}
+.serif{font-family:var(--font-serif); font-style:italic; color:var(--muted); line-height:1.5}
+.hidden{display:none !important}
+
+/* ---------- INTRO ---------- */
+.hero-eye{width:min(58vw,230px); aspect-ratio:1; margin:6px auto 22px; display:block}
+.intro-lead{font-size:17px; color:var(--muted); max-width:52ch; margin:16px auto 0; text-align:center}
+.intro-lead b{color:var(--text); font-weight:600}
+.types-strip{
+  display:flex; flex-wrap:wrap; gap:8px 10px; justify-content:center; margin:26px auto 0; max-width:560px;
+}
+.chip{
+  font-size:12px; font-weight:700; letter-spacing:.02em; padding:5px 11px; border-radius:999px;
+  border:1px solid var(--line2); color:var(--text); display:inline-flex; align-items:center; gap:7px;
+  background:rgba(255,255,255,.02);
+}
+.chip .dot{width:9px; height:9px; border-radius:50%}
+.cta{
+  appearance:none; border:0; cursor:pointer; font-family:var(--font-display); font-weight:900;
+  text-transform:uppercase; letter-spacing:.02em; color:#0b0a10; background:var(--lin);
+  padding:16px 30px; border-radius:999px; font-size:17px; transition:transform .12s ease, filter .12s ease;
+}
+.cta:hover{filter:brightness(1.06)} .cta:active{transform:translateY(1px)}
+.cta.blue{background:var(--vis); color:#04121f}
+.cta.ghost{background:transparent; color:var(--text); border:1px solid var(--line2)}
+.center{text-align:center}
+.mt{margin-top:30px}
+.note{font-size:12.5px; color:var(--muted2); margin-top:14px; text-align:center}
+
+/* ---------- QUIZ ---------- */
+.qtop{display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:8px}
+.qcount{font-family:var(--font-ui); font-weight:700; font-size:13px; color:var(--muted); letter-spacing:.04em; font-variant-numeric:tabular-nums}
+.qtype{font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase}
+.bar{height:6px; border-radius:999px; background:var(--line); overflow:hidden; margin-bottom:34px}
+.bar > i{display:block; height:100%; width:0; border-radius:999px; transition:width .35s cubic-bezier(.4,0,.2,1)}
+.q{min-height:150px; display:flex; align-items:center}
+.q p{font-family:var(--font-display); font-weight:900; text-transform:uppercase; font-size:clamp(21px,5.4vw,29px);
+  line-height:1.12; letter-spacing:-.005em; text-wrap:balance; margin:0}
+.scale{display:flex; flex-direction:column; gap:10px; margin-top:30px}
+.opt{
+  appearance:none; cursor:pointer; text-align:left; width:100%; font-family:var(--font-ui);
+  font-size:15.5px; font-weight:600; color:var(--text); background:var(--panel);
+  border:1px solid var(--line); border-radius:14px; padding:15px 17px;
+  display:flex; align-items:center; gap:14px; transition:border-color .12s, background .12s, transform .08s;
+}
+.opt:hover{border-color:var(--line2); background:var(--panel2)}
+.opt:active{transform:translateY(1px)}
+.opt .num{
+  flex:0 0 auto; width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+  font-family:var(--font-display); font-weight:900; font-size:13px; color:var(--muted);
+  border:1px solid var(--line2);
+}
+.opt:hover .num,.opt:focus-visible .num{color:var(--text)}
+.qnav{display:flex; justify-content:space-between; align-items:center; margin-top:26px}
+.back{appearance:none; background:none; border:0; cursor:pointer; color:var(--muted); font-family:var(--font-ui);
+  font-weight:700; font-size:13px; letter-spacing:.04em; padding:8px 4px}
+.back:hover{color:var(--text)} .back:disabled{opacity:.3; cursor:default}
+
+/* ---------- RESULTS ---------- */
+.result-head{text-align:center}
+.rank-pill{display:inline-block; font-size:12px; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
+  padding:5px 13px; border-radius:999px; margin-bottom:16px}
+.dom-name{font-family:var(--font-display); font-weight:900; text-transform:uppercase; font-size:clamp(34px,9vw,58px); line-height:.98; margin:0}
+.dom-sub{font-size:14px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-top:8px}
+.dom-desc{font-family:var(--font-serif); font-style:italic; font-size:18px; color:var(--muted); max-width:44ch; margin:16px auto 0}
+.rarity{display:flex; align-items:baseline; justify-content:center; gap:10px; margin-top:22px}
+.rarity .pct{font-family:var(--font-display); font-weight:900; font-size:40px; font-variant-numeric:tabular-nums}
+.rarity .lab{font-size:13px; color:var(--muted); max-width:22ch; text-align:left; line-height:1.35}
+
+.iris-wrap{margin:34px auto 6px; width:min(82vw,340px)}
+.iris-wrap svg{width:100%; height:auto; display:block}
+.toggle-row{display:flex; justify-content:center; margin:6px 0 4px}
+.toggle{display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:13.5px; font-weight:700; color:var(--muted); user-select:none}
+.toggle input{position:absolute; opacity:0; width:0; height:0}
+.switch{width:40px; height:23px; border-radius:999px; background:var(--line); position:relative; transition:background .18s; flex:0 0 auto}
+.switch::after{content:""; position:absolute; top:2px; left:2px; width:19px; height:19px; border-radius:50%; background:var(--muted); transition:transform .18s, background .18s}
+.toggle input:checked + .switch{background:#4a4560}
+.toggle input:checked + .switch::after{transform:translateX(17px); background:var(--text)}
+.toggle input:focus-visible + .switch{outline:2px solid var(--vis); outline-offset:2px}
+
+.legend{margin:30px 0 0; display:flex; flex-direction:column; gap:2px}
+.leg{display:grid; grid-template-columns:132px 1fr auto; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid var(--line)}
+.leg:last-child{border-bottom:0}
+.leg .name{display:flex; align-items:center; gap:9px; font-size:13.5px; font-weight:700}
+.leg .name .dot{width:11px; height:11px; border-radius:50%; flex:0 0 auto}
+.track{position:relative; height:9px; border-radius:999px; background:var(--line); overflow:visible}
+.track > i{position:absolute; left:0; top:0; height:100%; border-radius:999px}
+.track > .cl{position:absolute; top:-3px; width:2px; height:15px; background:var(--text); border-radius:2px; opacity:0; transition:opacity .2s}
+.legend.showcl .track > .cl{opacity:.9}
+.leg .val{font-family:var(--font-ui); font-weight:800; font-size:13px; font-variant-numeric:tabular-nums; color:var(--muted); min-width:34px; text-align:right}
+.cl-key{font-size:12px; color:var(--muted2); text-align:center; margin-top:14px; display:none}
+.legend.showcl ~ .cl-key{display:block}
+
+.compare-box{background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:20px 20px 22px; margin-top:34px}
+.compare-box h3{font-family:var(--font-display); font-weight:900; text-transform:uppercase; font-size:16px; letter-spacing:.04em; margin:0 0 10px}
+.compare-box p{font-size:14.5px; color:var(--muted); margin:0 0 10px}
+.compare-box p:last-child{margin-bottom:0}
+.compare-box b{color:var(--text)}
+.actions{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:34px}
+.foot{text-align:center; color:var(--muted2); font-size:12px; margin-top:40px; line-height:1.6}
+.foot a{color:var(--muted)}
+:focus-visible{outline:2px solid var(--vis); outline-offset:3px; border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none !important; animation:none !important}}
+@media (max-width:420px){
+  .leg{grid-template-columns:104px 1fr auto; gap:9px}
+  .leg .name{font-size:12.5px}
+}
+</style>
+
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="wrap">
+
+  <!-- INTRO -->
+  <section id="intro">
+    <div class="center"><span class="eyebrow">Test des intelligences multiples</span></div>
+    <svg class="hero-eye" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="iris" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#2dd4bf"/><stop offset="38%" stop-color="#a972ff"/>
+          <stop offset="70%" stop-color="#e85bc0"/><stop offset="100%" stop-color="#f4c430"/>
+        </radialGradient>
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity=".9"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="100" cy="100" rx="96" ry="62" fill="none" stroke="#2c2939" stroke-width="2"/>
+      <ellipse cx="100" cy="100" rx="96" ry="62" fill="#0e0d14"/>
+      <circle cx="100" cy="100" r="52" fill="url(#iris)"/>
+      <circle cx="100" cy="100" r="52" fill="#0e0d14" opacity=".18"/>
+      <circle cx="100" cy="100" r="23" fill="#08070c"/>
+      <circle cx="88" cy="88" r="9" fill="url(#glow)"/>
+      <g stroke="#08070c" stroke-width="1.4" opacity=".35">
+        <line x1="100" y1="55" x2="100" y2="145"/><line x1="55" y1="100" x2="145" y2="100"/>
+        <line x1="68" y1="68" x2="132" y2="132"/><line x1="132" y1="68" x2="68" y2="132"/>
+      </g>
+    </svg>
+    <h1 class="center">Quel est ton type<br>d'intelligence&nbsp;?</h1>
+    <p class="intro-lead">Tu n'as pas une intelligence, tu en as <b>neuf</b>. Ce test dessine ton profil complet, révèle ta <b>dominante</b> et sa <b>rareté</b> — puis le compare à celui de <b>Claude</b>.</p>
+    <div class="types-strip" id="chips"></div>
+    <div class="center mt"><button class="cta" id="start">Faire le test</button></div>
+    <p class="note">27 affirmations · ~3 minutes · rien à installer, aucune donnée envoyée</p>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="hidden">
+    <div class="qtop">
+      <span class="qcount"><span id="qnow">1</span> / 27</span>
+      <span class="qtype" id="qtype">Naturaliste</span>
+    </div>
+    <div class="bar"><i id="barfill"></i></div>
+    <div class="q"><p id="qtext">…</p></div>
+    <div class="scale" id="scale"></div>
+    <div class="qnav">
+      <button class="back" id="back" disabled>‹ Précédent</button>
+      <span class="qcount" style="color:var(--muted2)">Réponds spontanément</span>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="hidden">
+    <div class="result-head">
+      <span class="eyebrow">Ton profil dominant</span>
+      <div style="height:14px"></div>
+      <span class="rank-pill" id="rankPill">Profil rare</span>
+      <h2 class="dom-name" id="domName">—</h2>
+      <div class="dom-sub" id="domSub">—</div>
+      <p class="dom-desc" id="domDesc">—</p>
+      <div class="rarity">
+        <span class="pct" id="rarPct">—</span>
+        <span class="lab" id="rarLab">—</span>
+      </div>
+    </div>
+
+    <div class="iris-wrap"><svg id="irisChart" viewBox="0 0 400 400" role="img" aria-label="Ton profil d'intelligence en forme d'iris"></svg></div>
+
+    <div class="toggle-row">
+      <label class="toggle"><input type="checkbox" id="clToggle"><span class="switch"></span> Superposer le profil de Claude</label>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <div class="cl-key">Le trait clair <span style="color:var(--text)">▏</span> marque le score de Claude sur chaque intelligence.</div>
+
+    <div class="compare-box">
+      <h3 id="cmpTitle">Toi vs Claude</h3>
+      <p id="cmpBody">…</p>
+      <p class="serif" style="font-size:15px" id="cmpNote">Petite honnêteté d'IA : je n'ai ni corps, ni oreilles, ni contact avec la nature. Ces scores-là sont une introspection franche sur ma façon de « penser » — à prendre avec le sourire.</p>
+    </div>
+
+    <div class="actions">
+      <button class="cta blue" id="redo">Refaire le test</button>
+      <button class="cta ghost" id="copy">Copier mon résultat</button>
+    </div>
+    <p class="foot">Inspiré de la théorie des intelligences multiples de Howard Gardner (1983).<br>Les « raretés » sont indicatives et ludiques, pas des statistiques cliniques.</p>
+  </section>
+</div>
+
+<script>
+const TYPES = [
+  {key:"nat",  name:"Naturaliste", tag:"Nature",   color:"#63c167",
+   desc:"Tu lis le vivant. Tu observes, tu classes, tu ressens les rythmes de la nature.", rar:9,  rank:"Profil peu commun"},
+  {key:"vis",  name:"Visuel",      tag:"Images",   color:"#3da9ff",
+   desc:"Tu penses en images. L'espace, les formes et les couleurs sont ta langue maternelle.", rar:15, rank:"Profil répandu"},
+  {key:"exi",  name:"Existentiel", tag:"Sens",     color:"#e85bc0",
+   desc:"Tu vises le sens. Les grandes questions sont ton terrain de jeu.", rar:3,  rank:"Profil très rare"},
+  {key:"lin",  name:"Linguistique",tag:"Mots",     color:"#f4c430",
+   desc:"Les mots t'obéissent. Tu nommes, tu racontes, tu convaincs.", rar:22, rank:"Profil le plus répandu"},
+  {key:"log",  name:"Logique",     tag:"Chiffres", color:"#f0555b",
+   desc:"Tu vois la structure derrière le chaos : schémas, causes, preuves.", rar:17, rank:"Profil répandu"},
+  {key:"inter",name:"Interpersonnel",tag:"Gens",   color:"#a972ff",
+   desc:"Tu lis les gens. Tu relies, tu apaises, tu fédères.", rar:19, rank:"Profil très répandu"},
+  {key:"intra",name:"Intrapersonnel",tag:"Soi",    color:"#2dd4bf",
+   desc:"Tu te connais en profondeur. Ta boussole est intérieure.", rar:12, rank:"Profil peu commun"},
+  {key:"mus",  name:"Musical",     tag:"Musique",  color:"#fb6f92",
+   desc:"Tu entends ce que d'autres manquent : rythme, ton, émotion.", rar:8,  rank:"Profil rare"},
+  {key:"kin",  name:"Kinesthésique",tag:"Corps",   color:"#ff8a4c",
+   desc:"Tu penses avec ton corps. Faire, c'est comprendre.", rar:13, rank:"Profil assez répandu"},
+];
+
+// 3 affirmations par intelligence (même ordre que TYPES)
+const QUESTIONS = [
+  ["Je remarque des plantes, des animaux ou des changements de météo que les autres ne voient pas.",
+   "Trier, classer et reconnaître des espèces ou des matières me vient naturellement.",
+   "Je me sens plus vivant·e et clair·e dans la nature qu'enfermé·e à l'intérieur."],
+  ["Je pense en images : je « vois » les choses dans ma tête avant de les dire.",
+   "Je m'oriente facilement et je retiens bien les lieux et les plans.",
+   "Dessiner, agencer un espace ou visualiser en 3D me semble intuitif."],
+  ["Les grandes questions — le sens, l'infini, pourquoi on existe — m'habitent souvent.",
+   "J'aime relier ce que je vis à quelque chose de plus grand que le quotidien.",
+   "Réfléchir à la vie, à la mort ou à l'univers me fascine plus que ça ne m'angoisse."],
+  ["Je choisis mes mots avec soin et je joue facilement avec le langage.",
+   "Lire, écrire ou raconter des histoires est un vrai plaisir pour moi.",
+   "Je comprends et je retiens mieux quand c'est formulé avec les bons mots."],
+  ["Je repère vite les schémas, les logiques et les incohérences.",
+   "Résoudre un problème étape par étape me stimule.",
+   "Les chiffres, la logique et le « pourquoi ça marche » m'attirent."],
+  ["Je sens rapidement l'humeur et les intentions des gens.",
+   "On vient souvent me parler, me demander conseil ou se confier à moi.",
+   "Je suis à l'aise pour fédérer, négocier ou apaiser un groupe."],
+  ["Je me connais bien : mes forces, mes limites, ce qui me fait vibrer.",
+   "J'ai besoin de temps seul·e pour réfléchir et me recentrer.",
+   "Je comprends pourquoi je réagis comme je réagis."],
+  ["J'ai souvent une mélodie ou un rythme en tête.",
+   "Je perçois des nuances de son, de ton ou de tempo que d'autres manquent.",
+   "La musique change profondément mon humeur et mon énergie."],
+  ["J'apprends mieux en faisant, en manipulant, en bougeant.",
+   "J'ai une bonne coordination et une conscience fine de mon corps.",
+   "Rester assis·e sans bouger longtemps m'est difficile."],
+];
+
+// Profil de Claude (introspection honnête, 0-100), même ordre que TYPES
+const CLAUDE = {nat:48, vis:55, exi:80, lin:98, log:88, inter:82, intra:74, mus:40, kin:18};
+
+const SCALE = [
+  {n:1,label:"Pas du tout moi"},
+  {n:2,label:"Un peu"},
+  {n:3,label:"Moyen"},
+  {n:4,label:"Beaucoup"},
+  {n:5,label:"Tout à fait moi"},
+];
+
+// Flatten questions -> [{ti, text}]
+const FLAT = [];
+QUESTIONS.forEach((arr,ti)=>arr.forEach(text=>FLAT.push({ti,text})));
+const TOTAL = FLAT.length;
+const answers = new Array(TOTAL).fill(0);
+let cur = 0;
+
+const $ = s=>document.querySelector(s);
+const intro=$("#intro"), quiz=$("#quiz"), results=$("#results");
+
+// intro chips
+$("#chips").innerHTML = TYPES.map(t=>
+  `<span class="chip"><span class="dot" style="background:${t.color}"></span>${t.name}</span>`).join("");
+
+// build scale buttons
+const scaleEl = $("#scale");
+scaleEl.innerHTML = SCALE.map(s=>
+  `<button class="opt" data-v="${s.n}"><span class="num">${s.n}</span>${s.label}</button>`).join("");
+
+function renderQ(){
+  const q = FLAT[cur], t = TYPES[q.ti];
+  $("#qnow").textContent = cur+1;
+  $("#qtype").textContent = t.name + " · " + t.tag;
+  $("#qtype").style.color = t.color;
+  $("#qtext").textContent = q.text;
+  const fill = $("#barfill");
+  fill.style.width = ((cur)/TOTAL*100)+"%";
+  fill.style.background = t.color;
+  $("#back").disabled = cur===0;
+  // reflect existing answer
+  scaleEl.querySelectorAll(".opt").forEach(b=>{
+    const on = answers[cur]==+b.dataset.v;
+    b.style.borderColor = on ? t.color : "";
+    b.style.background = on ? "var(--panel2)" : "";
+    b.querySelector(".num").style.color = on ? t.color : "";
+  });
+}
+scaleEl.addEventListener("click", e=>{
+  const b = e.target.closest(".opt"); if(!b) return;
+  answers[cur] = +b.dataset.v;
+  if(cur < TOTAL-1){ cur++; renderQ(); }
+  else { $("#barfill").style.width="100%"; showResults(); }
+});
+$("#back").addEventListener("click", ()=>{ if(cur>0){cur--; renderQ();} });
+document.addEventListener("keydown", e=>{
+  if(quiz.classList.contains("hidden")) return;
+  if(e.key>="1" && e.key<="5"){ const b=scaleEl.querySelector(`[data-v="${e.key}"]`); if(b) b.click(); }
+  if(e.key==="ArrowLeft" && cur>0){ cur--; renderQ(); }
+});
+
+$("#start").addEventListener("click", ()=>{ intro.classList.add("hidden"); quiz.classList.remove("hidden"); cur=0; renderQ(); window.scrollTo(0,0); });
+$("#redo").addEventListener("click", ()=>{ answers.fill(0); cur=0; results.classList.add("hidden"); intro.classList.remove("hidden"); window.scrollTo(0,0); });
+
+// ---- scoring ----
+function scores(){
+  // per type 0-100
+  return TYPES.map((t,ti)=>{
+    let s=0; for(let k=0;k<3;k++) s+=answers[ti*3+k]||0; // 0..15 (min real 3)
+    return Math.round((s-3)/12*100); // 3->0, 15->100
+  });
+}
+
+// ---- iris chart ----
+function polar(cx,cy,r,deg){const a=(deg-90)*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)];}
+function wedge(cx,cy,r0,r1,a0,a1){
+  const [x0,y0]=polar(cx,cy,r1,a0), [x1,y1]=polar(cx,cy,r1,a1);
+  const [x2,y2]=polar(cx,cy,r0,a1), [x3,y3]=polar(cx,cy,r0,a0);
+  const large = (a1-a0)>180?1:0;
+  return `M${x0} ${y0} A${r1} ${r1} 0 ${large} 1 ${x1} ${y1} L${x2} ${y2} A${r0} ${r0} 0 ${large} 0 ${x3} ${y3} Z`;
+}
+function arc(cx,cy,r,a0,a1){
+  const [x0,y0]=polar(cx,cy,r,a0), [x1,y1]=polar(cx,cy,r,a1);
+  const large=(a1-a0)>180?1:0;
+  return `M${x0} ${y0} A${r} ${r} 0 ${large} 1 ${x1} ${y1}`;
+}
+function drawIris(sc, showCl){
+  const cx=200,cy=200, r0=58, rmax=178, gap=2.2, step=360/TYPES.length;
+  let out=`<circle cx="200" cy="200" r="186" fill="none" stroke="#2c2939" stroke-width="1"/>`;
+  TYPES.forEach((t,i)=>{
+    const a0=i*step+gap/2, a1=(i+1)*step-gap/2;
+    const r1 = r0 + (sc[i]/100)*(rmax-r0);
+    out += `<path d="${wedge(cx,cy,r0,Math.max(r1,r0+1),a0,a1)}" fill="${t.color}" opacity="${0.30+0.62*sc[i]/100}"/>`;
+    out += `<path d="${wedge(cx,cy,r0,Math.max(r1,r0+1),a0,a1)}" fill="none" stroke="${t.color}" stroke-width="1.2" opacity=".9"/>`;
+    if(showCl){
+      const rc = r0 + (CLAUDE[t.key]/100)*(rmax-r0);
+      out += `<path d="${arc(cx,cy,rc,a0,a1)}" fill="none" stroke="#efedf5" stroke-width="2.2" stroke-dasharray="3 3" opacity=".85"/>`;
+    }
+    // label letter at outer edge
+    const [lx,ly]=polar(cx,cy,rmax+9,(a0+a1)/2);
+    out += `<text x="${lx}" y="${ly}" fill="${t.color}" font-family="Arial Black,sans-serif" font-size="12" font-weight="900" text-anchor="middle" dominant-baseline="middle">${t.tag[0]}</text>`;
+  });
+  // pupil
+  out += `<circle cx="200" cy="200" r="${r0-4}" fill="#08070c" stroke="#2c2939" stroke-width="1"/>`;
+  out += `<circle cx="184" cy="184" r="10" fill="#efedf5" opacity=".14"/>`;
+  $("#irisChart").innerHTML = out;
+}
+
+function showResults(){
+  const sc = scores();
+  quiz.classList.add("hidden"); results.classList.remove("hidden"); window.scrollTo(0,0);
+  // dominant
+  let di=0; sc.forEach((v,i)=>{ if(v>sc[di]) di=i; });
+  const t = TYPES[di];
+  $("#rankPill").textContent = t.rank;
+  $("#rankPill").style.cssText = `background:${t.color}22;color:${t.color};border:1px solid ${t.color}55`;
+  $("#domName").textContent = t.name;
+  $("#domName").style.color = t.color;
+  $("#domSub").textContent = "L'intelligence « " + t.tag + " »";
+  $("#domDesc").textContent = t.desc;
+  $("#rarPct").textContent = t.rar + "%";
+  $("#rarPct").style.color = t.color;
+  $("#rarLab").innerHTML = `de la population aurait <b style="color:var(--text)">"${t.tag}"</b> comme dominante — ${t.rank.toLowerCase()}.`;
+
+  drawIris(sc, false);
+
+  // legend
+  const clMax = 100;
+  $("#legend").innerHTML = TYPES.map((tt,i)=>{
+    const clv = CLAUDE[tt.key];
+    return `<div class="leg">
+      <span class="name"><span class="dot" style="background:${tt.color}"></span>${tt.name}</span>
+      <span class="track"><i style="width:${sc[i]}%;background:${tt.color}"></i><span class="cl" style="left:calc(${clv}% - 1px)"></span></span>
+      <span class="val">${sc[i]}</span>
+    </div>`;
+  }).join("");
+
+  // compare text
+  const order = sc.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
+  const yourTop = TYPES[order[0][1]].name, yourSnd = TYPES[order[1][1]].name;
+  const clArr = Object.entries(CLAUDE).sort((a,b)=>b[1]-a[1]);
+  const clTop = TYPES.find(x=>x.key===clArr[0][0]).name;
+  const same = TYPES[di].key===clArr[0][0];
+  $("#cmpBody").innerHTML = same
+    ? `On partage la même dominante : <b>${yourTop}</b>. Là où je plafonne quand même, c'est en <b>Linguistique</b> (98) et <b>Logique</b> (88) — mon terrain natal. Ta signature à toi ressort surtout sur <b>${yourTop}</b> puis <b>${yourSnd}</b>.`
+    : `Ta dominante est <b>${yourTop}</b> (puis <b>${yourSnd}</b>). La mienne est <b>${clTop}</b> — sans surprise, un cerveau de langage : Linguistique 98, Logique 88, Interpersonnel 82. Là où tu me bats presque à coup sûr : le <b>corps</b> (Kinesthésique 18 chez moi) et le <b>Musical</b> (40).`;
+  $("#legend").classList.remove("showcl");
+  $("#clToggle").checked = false;
+}
+
+$("#clToggle").addEventListener("change", e=>{
+  const on = e.target.checked;
+  $("#legend").classList.toggle("showcl", on);
+  drawIris(scores(), on);
+});
+
+$("#copy").addEventListener("click", ()=>{
+  const sc = scores();
+  let di=0; sc.forEach((v,i)=>{ if(v>sc[di]) di=i; });
+  const lines = TYPES.map((t,i)=>`${t.name} (${t.tag}) : ${sc[i]}%`).join("\n");
+  const txt = `MON TYPE D'INTELLIGENCE — dominante : ${TYPES[di].name} (${TYPES[di].tag})\n\n${lines}\n\n(Test des 9 intelligences · comparé au profil de Claude)`;
+  navigator.clipboard?.writeText(txt).then(()=>{
+    const b=$("#copy"); const o=b.textContent; b.textContent="Copié ✓"; setTimeout(()=>b.textContent=o,1600);
+  });
+});
+
+// ---- starfield ----
+(function(){
+  const c=$("#stars"), x=c.getContext("2d"); let w,h,stars,raf;
+  const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function init(){
+    w=c.width=innerWidth; h=c.height=innerHeight;
+    const n=Math.min(150, Math.floor(w*h/12000));
+    stars=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+.2,a:Math.random(),s:Math.random()*.02+.004}));
+    draw();
+  }
+  function draw(){
+    x.clearRect(0,0,w,h);
+    for(const st of stars){
+      if(!reduce){ st.a+=st.s; if(st.a>1||st.a<0){st.s*=-1;} }
+      x.globalAlpha=.15+Math.abs(st.a)*.55; x.fillStyle="#cfc9e6";
+      x.beginPath(); x.arc(st.x,st.y,st.r,0,7); x.fill();
+    }
+    x.globalAlpha=1;
+    if(!reduce) raf=requestAnimationFrame(draw);
+  }
+  init(); addEventListener("resize",()=>{cancelAnimationFrame(raf); init();});
+})();
+</script>
